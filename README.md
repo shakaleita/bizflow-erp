@@ -1,5 +1,11 @@
 # BizFlow ERP
 
+<!-- DS9-discovery -->
+**ERP software in Node.js — source code and local demo.**
+
+Enterprise resource planning demo, purchase orders, supplier management, goods receipt and stock control. Explore the documented setup, workflow and scope before adapting it; local portfolio MVP, not a hosted production service.
+<!-- /DS9-discovery -->
+
 <!-- DS9-visitor-intro -->
 **Follow the stock, not just the spreadsheet.**
 
