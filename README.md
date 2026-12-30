@@ -1,7 +1,9 @@
 # BizFlow ERP
 
+[العربية](README.ar.md) · English edition
+
 <!-- DS9-discovery -->
-**ERP software in Node.js — source code and local demo.**
+**ERP software in Python and Flask — source code and local demo.**
 
 Enterprise resource planning demo, purchase orders, supplier management, goods receipt and stock control. Explore the documented setup, workflow and scope before adapting it; local portfolio MVP, not a hosted production service.
 <!-- /DS9-discovery -->
