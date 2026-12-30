@@ -1,5 +1,16 @@
 # BizFlow ERP
 
+<!-- DS9-visitor-intro -->
+**Follow the stock, not just the spreadsheet.**
+
+Walk a purchase order from supplier through goods receipt to inventory. Inspect the transaction handling that keeps stock changes consistent.
+
+[Explore the demo instructions](#local-development) · [Source ZIP](https://github.com/shakaleita/bizflow-erp/archive/refs/heads/main.zip) · [DS9 engineering portfolio](https://github.com/shakaleita)
+
+**Start with synthetic data on your own machine.** Read the setup and security limitations below before running or adapting the software. If the project is useful, star the repository and share a reproducible suggestion for improvement.
+<!-- /DS9-visitor-intro -->
+
+
 **Procurement / Operations** · Python · Flask · SQLite · Portfolio case study
 
 > Procurement and inventory mini-ERP with suppliers, catalogue, purchase orders and stock receipts.
