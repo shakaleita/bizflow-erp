@@ -139,4 +139,29 @@ def export_products_csv():
     response.headers['Cache-Control'] = 'no-store'
     return response
 
+
+@app.post('/api/purchase-orders/batch-receive')
+def batch_receive():
+    body=request.get_json(silent=True)
+    ids=body.get('order_ids') if isinstance(body,dict) else None
+    if not isinstance(ids,list) or not 1<=len(ids)<=50 or any(type(x) is not int or not 1<=x<=2147483647 for x in ids) or len(set(ids))!=len(ids):
+        return jsonify(error='Provide 1–50 unique positive order IDs'),400
+    with dbconn() as db:
+        db.execute('BEGIN IMMEDIATE')
+        quantities={}
+        for ident in ids:
+            order=db.execute('SELECT status FROM purchase_orders WHERE id=?',(ident,)).fetchone()
+            if not order or order['status']!='ordered':
+                return jsonify(error='Order missing or already processed; no stock changed'),409
+            lines=db.execute('SELECT product_id,quantity FROM purchase_lines WHERE order_id=?',(ident,)).fetchall()
+            if not lines or any(line['quantity']<=0 for line in lines):
+                return jsonify(error='Invalid purchase order lines'),409
+            for line in lines:
+                pid=line['product_id']
+                quantities[pid]=quantities.get(pid,0)+line['quantity']
+        for pid,quantity in quantities.items():
+            db.execute('UPDATE products SET stock=stock+? WHERE id=?',(quantity,pid))
+        db.executemany("UPDATE purchase_orders SET status='received' WHERE id=?",[(i,) for i in ids])
+        return jsonify(received=len(ids),products_updated=len(quantities))
+
 if __name__=='__main__':app.run(debug=os.getenv('FLASK_DEBUG') == '1')
