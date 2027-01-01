@@ -1,6 +1,21 @@
 import os, tempfile, unittest, importlib, sys
 from pathlib import Path
 class ProcurementTest(unittest.TestCase):
+
+    def test_batch_receipt_all_or_none(self):
+        s=self.client.post('/api/suppliers',json={'name':'Batch QA Supplier'}).json['id']
+        p=self.client.post('/api/products',json={'sku':'BATCH-QA','name':'Batch stock'}).json['id']
+        orders=[self.client.post('/api/purchase-orders',json={'supplier_id':s,'lines':[{'product_id':p,'quantity':q,'unit_cost_cents':100}]}).json['id'] for q in (2,3)]
+        route='/api/purchase-orders/batch-receive'
+        def stock():return next(x['stock'] for x in self.client.get('/api/products').json if x['id']==p)
+        self.assertEqual(self.client.post(route,json={'order_ids':[orders[0],999999]}).status_code,409)
+        self.assertEqual(stock(),0)
+        self.assertEqual(self.client.post(route,json={'order_ids':orders}).json['received'],2)
+        self.assertEqual(stock(),5)
+        self.assertEqual(self.client.post(route,json={'order_ids':orders}).status_code,409)
+        self.assertEqual(stock(),5)
+        self.assertEqual(self.client.post(route,json={'order_ids':[orders[0],orders[0]]}).status_code,400)
+
     def test_transaction_rolls_back_on_failure(self):
         """An exception must never leave a partially written transaction."""
         from importlib import import_module
